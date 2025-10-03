@@ -155,3 +155,30 @@ filewrite(struct file *f, char *addr, int n)
   panic("filewrite");
 }
 
+xoff_t filelseek(struct file* f, xoff_t offset, int whence)
+{
+  if(f->type != FD_INODE){
+    return -1;
+  }
+  // type = FD_INODE here 
+  struct inode* ip = f->ip;
+  int size= ip->size;
+  xoff_t new_off; 
+  switch(whence){
+    case 1: //SEEK_SET
+      new_off = offset;
+      break;
+    case 2: //SEEK_CUR
+      new_off= f->off + offset;
+      break;
+    case 3: //SEEK_END
+      new_off= size + offset;
+      break;   
+  }
+
+  if(new_off<0) new_off = 0;
+  if(new_off > size) new_off = size;
+
+
+  return f->off; 
+}

@@ -5,7 +5,7 @@ struct file {
   char writable;
   struct pipe *pipe;
   struct inode *ip;
-  uint off;
+  uxoff_t off;
 };
 
 
