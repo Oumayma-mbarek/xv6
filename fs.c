@@ -450,7 +450,7 @@ stati(struct inode *ip, struct stat *st)
 // Read data from inode.
 // Caller must hold ip->lock.
 int
-readi(struct inode *ip, char *dst, uxoff_t off, uint n)
+readi(struct inode *ip, char *dst, xoff_t off, uint n)
 {
   uint tot, m;
   struct buf *bp;
@@ -458,7 +458,7 @@ readi(struct inode *ip, char *dst, uxoff_t off, uint n)
   if(ip->type == T_DEV){
     if(ip->major < 0 || ip->major >= NDEV || !devsw[ip->major].read)
       return -1;
-    return devsw[ip->major].read(ip, dst, n);
+    return devsw[ip->major].read(ip, dst,off, n);
   }
 
   if(off > ip->size || off + n < off)
@@ -479,7 +479,7 @@ readi(struct inode *ip, char *dst, uxoff_t off, uint n)
 // Write data to inode.
 // Caller must hold ip->lock.
 int
-writei(struct inode *ip, char *src, uxoff_t off, uint n)
+writei(struct inode *ip, char *src, xoff_t off, uint n)
 {
   uint tot, m;
   struct buf *bp;
@@ -487,7 +487,7 @@ writei(struct inode *ip, char *src, uxoff_t off, uint n)
   if(ip->type == T_DEV){
     if(ip->major < 0 || ip->major >= NDEV || !devsw[ip->major].write)
       return -1;
-    return devsw[ip->major].write(ip, src, n);
+    return devsw[ip->major].write(ip, src, off,n);
   }
 
   if(off > ip->size || off + n < off)

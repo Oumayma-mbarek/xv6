@@ -1,3 +1,4 @@
+
 struct buf;
 struct context;
 struct file;
@@ -25,6 +26,9 @@ void            cprintf(char*, ...);
 void            consoleintr(int(*)(void));
 void            panic(char*) __attribute__((noreturn));
 
+//drvmem.c
+void            drvmeminit(void);
+
 // exec.c
 int             exec(char*, char**);
 
@@ -36,6 +40,7 @@ void            fileinit(void);
 int             fileread(struct file*, char*, int n);
 int             filestat(struct file*, struct stat*);
 int             filewrite(struct file*, char*, int n);
+xoff_t          filelseek(struct file*, xoff_t, int);
 
 // fs.c
 void            readsb(int dev, struct superblock *sb);
@@ -52,9 +57,9 @@ void            iupdate(struct inode*);
 int             namecmp(const char*, const char*);
 struct inode*   namei(char*);
 struct inode*   nameiparent(char*, char*);
-int             readi(struct inode*, char*, uxoff_t, uint);
+int             readi(struct inode*, char*, xoff_t, uint);
 void            stati(struct inode*, struct stat*);
-int             writei(struct inode*, char*, uxoff_t, uint);
+int             writei(struct inode*, char*, xoff_t, uint);
 
 // ide.c
 void            ideinit(void);
@@ -187,6 +192,7 @@ void            switchuvm(struct proc*);
 void            switchkvm(void);
 int             copyout(pml4e_t*, uint, void*, uint);
 void            clearpteu(pml4e_t*, char*);
+int             kmemread (char*, uxoff_t, int );
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x)/sizeof((x)[0]))

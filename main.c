@@ -27,6 +27,7 @@ main(void)
   picinit();       // disable pic
   ioapicinit();    // another interrupt controller
   consoleinit();   // console hardware
+  drvmeminit();    // devnull pseudo hardware 
   uartinit();      // serial port
   pinit();         // process table
   tvinit();        // trap vectors

@@ -1,3 +1,7 @@
+//#include "types.h"
+//#include "sleeplock.h"
+//#include "fs.h"
+
 struct file {
   enum { FD_NONE, FD_PIPE, FD_INODE } type;
   int ref; // reference count
@@ -28,10 +32,11 @@ struct inode {
 // table mapping major device number to
 // device functions
 struct devsw {
-  int (*read)(struct inode*, char*, int);
-  int (*write)(struct inode*, char*, int);
+  int (*read)(struct inode*, char*,uxoff_t, int);
+  int (*write)(struct inode*, char*,uxoff_t, int);
 };
 
 extern struct devsw devsw[];
 
 #define CONSOLE 1
+#define DEVNULL 2 

@@ -1,0 +1,5 @@
+{
+    "linker": {
+        "path": "x86_64-elf-ld"
+    }
+}

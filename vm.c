@@ -468,5 +468,19 @@ copyout(pml4e_t *pml4, uint va, void *p, uint len)
   return 0;
 }
 
+int
+kmemread (char *dst, uxoff_t off, int n)
+{
+  pte_t* pte;
+  pml4e_t pml4;
+  void* off_v= P2V(off);
+  int missing;
+  pte=walkpml4(&pml4,off_v,1,&missing );
+  if(pte==0){
+    memset(dst,0,n);
+  }
+  memmove(dst,off_v,n);
+  return n;
+}
 //PAGEBREAK!
 // Blank page.

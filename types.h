@@ -16,5 +16,5 @@ typedef signed long long int int64;
 
 typedef uint64 pml4e_t;
 
-typedef int xoff_t;
-typedef unsigned int uxoff_t;
+typedef int64 xoff_t;
+typedef uint64 uxoff_t;

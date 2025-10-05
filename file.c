@@ -9,6 +9,8 @@
 #include "spinlock.h"
 #include "sleeplock.h"
 #include "file.h"
+#include "fcntl.h"
+#include "stat.h"
 
 struct devsw devsw[NDEV];
 struct {
@@ -162,23 +164,28 @@ xoff_t filelseek(struct file* f, xoff_t offset, int whence)
   }
   // type = FD_INODE here 
   struct inode* ip = f->ip;
-  int size= ip->size;
-  xoff_t new_off; 
+  xoff_t new_off = 0 ; 
   switch(whence){
-    case 1: //SEEK_SET
+    case SEEK_SET: //SEEK_SET
       new_off = offset;
       break;
-    case 2: //SEEK_CUR
+    case SEEK_CUR: //SEEK_CUR
       new_off= f->off + offset;
       break;
-    case 3: //SEEK_END
-      new_off= size + offset;
+    case SEEK_END: //SEEK_END
+      new_off= ip->size + offset;
       break;   
   }
 
   if(new_off<0) new_off = 0;
-  if(new_off > size) new_off = size;
+  if(new_off > ip->size && ip->type == T_DEV){
+    new_off = ip->size;
+  } 
+  else{
+    return -1;
+  }
 
+  f->off= new_off;
 
   return f->off; 
 }

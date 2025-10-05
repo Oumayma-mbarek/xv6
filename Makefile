@@ -1,6 +1,7 @@
 OBJS = \
 	bio.o\
 	console.o\
+	drvmem.o\
 	exec.o\
 	file.o\
 	fs.o\
@@ -52,7 +53,7 @@ TOOLPREFIX := $(shell if x86_64-elf-objdump -i 2>&1 | grep '^elf64-x86-64' >/dev
 endif
 
 # If the makefile can't find QEMU, specify its path here
-# QEMU = qemu-system-x86_64
+QEMU = qemu-system-x86_64
 
 # Try to infer the correct QEMU
 ifndef QEMU
@@ -92,6 +93,10 @@ endif
 
 $(OBJS): CFLAGS += -m64 -mcmodel=large -DX86_64
 
+.PHONY: all
+all:
+	podman run --rm --name xv6 -v .:/xv6 -it xv6
+
 xv6.img: bootblock kernel
 	dd if=/dev/zero of=xv6.img count=10000
 	dd if=bootblock of=xv6.img conv=notrunc
@@ -117,7 +122,7 @@ entryother: entryother.S
 	$(OBJDUMP) -S bootblockother.o > entryother.asm
 
 initcode: initcode.S
-	$(CC) $(CFLAGS) -nostdinc -I. -c initcode.S
+	$(CC) $(CFLAGS) -Oz -nostdinc -I. -c initcode.S
 	$(LD) $(LDFLAGS) -N -e start -Ttext 0 -o initcode.out initcode.o
 	$(OBJCOPY) -S -O binary initcode.out initcode
 	$(OBJDUMP) -S initcode.o > initcode.asm
@@ -184,6 +189,10 @@ UPROGS=\
 	_usertests2\
 	_wc\
 	_zombie\
+	_testlseek\
+	_mknod\
+	_testread\
+	_ps\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

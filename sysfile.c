@@ -442,8 +442,16 @@ sys_pipe(void)
   fd[1] = fd1;
   return 0;
 }
+
 uint64
 sys_lseek(void)
 {
-  return 0;
+  struct file *f;
+  xoff_t off;
+  int whence;
+
+  if ((argfd (0, 0, &f) < 0) || (argint64 (1, &off) < 0) || (argint (2, &whence) < 0)) 
+    return -1;
+  return filelseek(f, off, whence);
 }
+
